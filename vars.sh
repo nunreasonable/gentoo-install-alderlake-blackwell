@@ -13,12 +13,31 @@
 # ---------------------------------------------------------------------------
 
 # Disco alvo INTEIRO que sera APAGADO e reparticionado (GPT).
-# Bare metal NVMe: /dev/nvme0n1 — VM QEMU com disco virtio: /dev/vda
-# Symlinks estaveis (/dev/disk/by-id/..., by-path/...) tambem sao aceitos e
-# ate recomendados (imunes a reordenacao de discos); validate_vars canonicaliza
-# o caminho para o nome de kernel (ex.: /dev/nvme0n1) logo no inicio — prompts
-# e logs sempre mostram o nome canonico.
-: "${TARGET_DISK:=/dev/nvme0n1}"
+#
+# SEM DEFAULT, DE PROPOSITO. Ate 2026-12 este campo trazia /dev/nvme0n1, que na
+# epoca era o disco livre. Hoje, na maquina onde o projeto e mantido, esse
+# mesmo nome aponta para um disco que contem um pool de VMs e uma particao de
+# outra pessoa. O instalador so nao apagou nada porque a guarda de montagem
+# pegou a primeira particao montada — protecao por acidente, nao por desenho.
+#
+# Nome de kernel NAO e identidade: nvme0n1 e nvme1n1 trocam entre boots, e o
+# disco "livre" de hoje e o disco cheio de amanha. Um default aqui e um palpite
+# sobre uma maquina que muda. Vazio obriga a escolha explicita, e o
+# validate_vars aborta pedindo o valor.
+#
+# Preencha com o disco INTEIRO (o lib.sh recusa particao: lsblk TYPE != disk):
+#   bare metal NVMe   /dev/nvme0n1
+#   VM QEMU virtio    /dev/vda
+#
+# Symlinks estaveis (/dev/disk/by-id/..., by-path/...) sao aceitos e
+# RECOMENDADOS: sao imunes a reordenacao de discos. O validate_vars
+# canonicaliza o caminho para o nome de kernel logo no inicio, e prompts e logs
+# sempre mostram o nome canonico.
+#
+# Confira antes, SEMPRE:
+#   lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS
+#   lsblk -ndo NAME,MODEL,SERIAL /dev/<disco>
+: "${TARGET_DISK:=}"
 
 # Tamanho da ESP (particao EFI, montada em /efi). Handbook atual recomenda 1GiB.
 # Formato aceito: <numero>MiB ou <numero>GiB

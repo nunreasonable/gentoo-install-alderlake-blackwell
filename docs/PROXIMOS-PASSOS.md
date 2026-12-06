@@ -3,8 +3,10 @@
 Escrito para ser lido **do telefone**, quando a máquina de trabalho não existir
 mais. Diz onde as coisas pararam, o que fazer a seguir e como sair do buraco.
 
-Última atualização: 2026-09-04 — após a etapa 16 (Clavis Shell) rodar no bare
-metal e ter as doze correções levadas de volta para o repositório.
+Última atualização: **2026-12-06** — revisão para reuso. O Gentoo que este
+arquivo descrevia foi apagado em 2026-09-21; os fatos de disco abaixo são da
+máquina de hoje. O que o instalador provou em 2026-09 continua valendo: é o
+código que não mudou, não a máquina.
 
 ---
 
@@ -16,11 +18,15 @@ metal e ter as doze correções levadas de volta para o repositório.
 | `ROOT_FS=btrfs` | **Instalou e bootou** (2026-09-02, após corrigir `block-group-tree`) |
 | Módulo `desktop/` (niri) | **Executado no bare metal**, 9 bugs corrigidos, sessão niri rodando. Nunca rodou limpo |
 | Etapa 16 (Clavis Shell) | **Executada** (2026-09-03), 12 bugs corrigidos. A shell sobe (`qs -c clavis`). Nunca rodou limpa |
-| Bare metal | **Feito** (2026-09-02) — com intervenção manual em 20 pontos ao todo |
+| Bare metal | **Feito** (2026-09-02), com intervenção manual em 20 pontos. A instalação **não existe mais**: disco apagado em 2026-09-21 |
 | WiFi (`iwd`) no sistema instalado | **Funcionando**, após corrigir 4 símbolos de cripto no kernel |
 | Áudio | **Funcionando** — PipeWire 1.6.8 + WirePlumber respondem ao `wpctl status` |
 
-Suíte do host: `./tests/run-tests.sh` → 659 asserções em 13 grupos (658 passam aqui; a que falha é o falso positivo abaixo). Testes estáticos não
+Suíte do host: `./tests/run-tests.sh` → 13 grupos. **A contagem varia com a
+máquina**: 659 asserções no Gentoo de 2026-09 (658 passando), 624 no Fedora de
+2026-12 (todas passando). Dois grupos dependem do ambiente — o ShellCheck é
+pulado sem `shellcheck`/`podman`, e o `test-desktop-dryrun` só reprova em host
+que já rodou o módulo `desktop/`. Testes estáticos não
 provam boot.
 
 Duas ressalvas medidas nesta máquina: o grupo **ShellCheck** é pulado (nem
@@ -81,40 +87,65 @@ speaker-test -c2 -twav        # o teste que importa
 
 ## Os discos desta máquina
 
-Verificado em 2026-09-09, com o Gentoo já instalado e em execução:
+Verificado em **2026-12-06**, no Fedora. **O Gentoo descrito nas versões
+anteriores deste arquivo não existe mais**: em 2026-09-21 o `nvme0n1` foi
+reparticionado inteiro e virou outra coisa.
 
 ```
-nvme0n1  465.8G   ← GENTOO (este sistema) — foi o disco escolhido
-├─p1         1G   vfat    /efi        ESP
-├─p2        16G   swap    [SWAP]
-└─p3     448.8G   btrfs   /           (volume único, sem subvolumes)
+nvme0n1  465.8G   ← ADATA LEGEND 860 — NÃO é mais o disco do Gentoo
+├─p1       200G   btrfs   vm-pool   /var/lib/libvirt/images   ← todas as VMs
+└─p2     265.8G   btrfs   livre                               ← de outra pessoa
 
-nvme1n1  931.5G   ← FEDORA 44 — não tocar
-├─p1       600M   vfat                ESP própria (\EFI\fedora\shimx64.efi)
-├─p2         2G   ext4                /boot do Fedora
-└─p3     928.9G   btrfs               /  e  /home (subvolumes, mesmo device)
+nvme1n1  931.5G   ← FEDORA — o sistema em uso, não tocar
+├─p1       600M   vfat    /boot/efi
+├─p2         2G   ext4    /boot
+└─p3     928.9G   btrfs   /  e  /home (subvolumes, mesmo device)
 
-sda      931.5G   ← DADOS
+sda      931.5G   ← HDD de dados
 └─sda1   931.5G   ext4    /mnt/HDD
+
+sdb      931.5G   ← HD-USB externo (exfat), só quando plugado
+sdc       14.5G   ← pendrive KINGSTON
 ```
 
-`TARGET_DISK` no `vars.sh` está em **`/dev/nvme0n1`**, que é o disco desta
-instalação. A decisão foi tomada: o Gentoo ficou no NVMe de 465.8G.
+### Não há disco livre para uma instalação bare metal
 
-O `nvme1n1` é o **Fedora de socorro** e não entra em nenhum plano de
-reparticionamento, formatação ou realocação de swap. Ele tem ESP própria
-(`nvme1n1p1`, separada da nossa), e é por ele que se volta a ter máquina
-utilizável se este Gentoo quebrar. O `os-prober` da etapa 05 monta as partições
-dele **somente-leitura** para gerar o menuentry — ver ARMADILHAS seção 18.
+Isto é o fato que decide o próximo passo, e é melhor saber agora do que no live
+ISO. O instalador apaga um **disco inteiro** (`sgdisk --zap-all`); ele recusa
+uma partição (`lib.sh:349`, `lsblk TYPE != disk`). Dos cinco discos acima:
 
-O disco de dados mudou de lugar em relação à nota anterior: não é mais uma
-partição xfs no `nvme0n1`, é o `sda1` ext4 montado em `/mnt/HDD`.
+| Disco | Por que não serve |
+|---|---|
+| `nvme0n1` | Contém o pool das VMs **e** uma partição de outra pessoa |
+| `nvme1n1` | É o Fedora em execução |
+| `sda` | Dados em `/mnt/HDD` |
+| `sdb` | Externo, e não é alvo de instalação |
+| `sdc` | 14.5G — não cabe um Gentoo com Qt e niri |
+
+Para voltar ao bare metal é preciso **liberar um disco primeiro**. Isso é
+decisão sua, não tarefa do instalador.
+
+### Por que o `vars.sh` não traz mais um disco default
+
+Até 2026-12 ele trazia `/dev/nvme0n1`, que era o disco livre quando a linha foi
+escrita. Hoje esse mesmo nome aponta para o pool de VMs. O instalador não
+apagou nada porque a guarda de montagem encontrou `p1` montada e abortou —
+**proteção por acidente, não por desenho**: `p2` não está montada, e um
+`sgdisk --zap-all` leva as duas.
+
+Nome de kernel não é identidade. O `TARGET_DISK` agora nasce vazio e o
+`validate_vars` aborta pedindo o valor. Prefira o symlink estável:
+
+```sh
+ls -l /dev/disk/by-id/ | grep -i nvme
+TARGET_DISK=/dev/disk/by-id/nvme-MODELO_SERIAL ./install.sh
+```
 
 **Antes de digitar `ERASE`, sempre:**
 
 ```sh
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
-findmnt -rno TARGET --source /dev/nvme1n1p3
+findmnt -rno TARGET --source /dev/nvme1n1p3   # o Fedora: TEM de sair com 2 linhas
 ```
 
 O segundo mostra o que o `lsblk` esconde: a coluna `MOUNTPOINT` (singular)

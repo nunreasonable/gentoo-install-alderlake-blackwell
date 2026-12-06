@@ -38,10 +38,20 @@ fi
 
 # --- 2. O default de producao NAO foi trocado para acomodar a VM -----------
 prod_disk="$(set -a; source "$REPO_DIR/vars.sh"; set +a; printf '%s' "$TARGET_DISK")"
-if [[ "$prod_disk" == "/dev/nvme0n1" ]]; then
-    ok "vars.sh mantem o default de producao /dev/nvme0n1 (NVMe da maquina de referencia)"
+# A intencao original deste teste era impedir que o disco da VM (/dev/vda)
+# vazasse para o default de producao. Desde 2026-12 o vars.sh nao traz disco
+# NENHUM, o que satisfaz essa intencao de forma mais forte: nao ha default a
+# contaminar. O motivo esta no comentario do proprio vars.sh — o antigo
+# /dev/nvme0n1 passou a apontar, na maquina de referencia, para um disco com
+# pool de VMs e particao de terceiro.
+if [[ -z "$prod_disk" ]]; then
+    ok "vars.sh nao traz disco default (escolha explicita obrigatoria)"
+elif [[ "$prod_disk" == "/dev/vda" ]]; then
+    no "o disco da VM vazou para o default de producao" \
+       "/dev/vda pertence ao tests/qemu-profile.env, nunca ao vars.sh"
 else
-    no "default de producao em vars.sh mudou" "esperado /dev/nvme0n1, encontrado '$prod_disk'"
+    no "vars.sh voltou a trazer um disco default ('$prod_disk')" \
+       "nome de kernel nao e identidade: o disco livre de hoje e o disco cheio de amanha"
 fi
 
 # --- 3. O runner da VM consome o perfil (fonte unica) ----------------------

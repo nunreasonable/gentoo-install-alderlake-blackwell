@@ -356,7 +356,7 @@ depois do `ERASE` o custo de trocar e reinstalar.
    lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS,PARTLABEL
    findmnt -rno TARGET --source /dev/nvme0n1   # deve sair VAZIO
    ```
-4. **Edite `vars.sh`** — no minimo confira `TARGET_DISK` (bare metal NVMe:
+4. **Edite `vars.sh`** — o `TARGET_DISK` nasce VAZIO e o instalador aborta sem ele. Confira o disco (bare metal NVMe:
    `/dev/nvme0n1`; VM virtio: `/dev/vda`). Symlinks estaveis
    (`/dev/disk/by-id/...`) sao aceitos e recomendados: a validacao canonicaliza
    o caminho e prompts/logs mostram o nome canonico. Toda variavel aceita
