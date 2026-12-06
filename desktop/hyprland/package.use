@@ -1,0 +1,24 @@
+# package.use — USE flags do stack Hyprland. A etapa 17 confere CADA flag contra
+# o IUSE real (have_use_flag) antes de escrever em /etc/portage; flag que o ebuild
+# nao declara derruba o emerge inteiro, entao aqui ele e erro cedo, nao tarde.
+#
+# Origem: sdata/dist-gentoo/useflags do upstream end-4 + as que o gentoo-install
+# validou rodando o Quickshell no bare metal (etapa 16). Nao validei conflitos de
+# REQUIRED_USE sem o Portage: o portao da etapa 17 so confere existencia de flag.
+dev-qt/qtbase:6 X dbus gui icu opengl vulkan wayland
+dev-qt/qtdeclarative:6 network opengl ssl svg vulkan
+dev-qt/qt5compat:6 icu qml
+dev-qt/qtmultimedia:6 ffmpeg pipewire qml wayland
+dev-qt/qttools:6 linguist qdbus
+x11-libs/libxkbcommon X
+dev-cpp/cpptrace unwind
+app-misc/brightnessctl udev
+net-misc/networkmanager iwd
+media-video/pipewire sound-server
+x11-terms/kitty wayland
+gui-apps/fuzzel png svg
+media-gfx/imagemagick xml
+gnome-base/gnome-keyring pam ssh-agent
+sys-apps/xdg-desktop-portal-gtk wayland
+media-libs/mesa wayland
+x11-base/xwayland libei

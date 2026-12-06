@@ -103,7 +103,14 @@ export TARGET_ROOT=""
 # e que as USE flags de waybar (logind), mako (elogind) e pipewire (elogind)
 # precisam ser coerentes com a escolha. NAO instale os dois: sao solucoes
 # concorrentes e dois daemons de seat brigam pelo mesmo recurso.
-: "${DESKTOP_SEAT_PROVIDER:=seatd}"
+# Com Hyprland o default muda para elogind: o hypridle, o shell e os atalhos
+# chamam `loginctl` (lock, suspend), e sem systemd quem responde isso e o
+# elogind. O seatd sozinho nao tem loginctl.
+if [[ "${DESKTOP_COMPOSITOR:-niri}" == "hyprland" ]]; then
+    : "${DESKTOP_SEAT_PROVIDER:=elogind}"
+else
+    : "${DESKTOP_SEAT_PROVIDER:=seatd}"
+fi
 
 # Terminal: foot | alacritty | kitty
 #
@@ -594,3 +601,46 @@ unset _DESKTOP_BAR_SET _DESKTOP_NOTIFY_SET
 # a falta de fonte no Clavis nunca gera erro, so icone ausente, que e
 # justamente por que vale avisar.
 : "${DESKTOP_CLAVIS_FONTS:=yes}"
+
+# ---------------------------------------------------------------------------
+# Hyprland (etapas 17 a 20)
+# ---------------------------------------------------------------------------
+
+# Compositor: niri (etapas 10-16) | hyprland (etapas 17-20, mais a 11 e a 13).
+: "${DESKTOP_COMPOSITOR:=niri}"
+
+# USE global acrescentado ao make.conf pela etapa 17. Entra com "${USE} ..."
+# para nao apagar o que o usuario ja tenha la. ATENCAO: esta lista e um
+# default razoavel para Hyprland + Qt + PipeWire, nao uma lista dada pelo
+# dono da maquina; troque aqui se a dele for outra.
+: "${DESKTOP_GLOBAL_USE:=wayland X vulkan opengl pipewire dbus udev elogind -systemd}"
+
+# Binhost oficial do Gentoo (pacotes x86-64-v3, o Alder Lake tem AVX2). So casa
+# quando o USE do pacote bate com o do binario (--binpkg-respect-use=y), entao
+# o que voce customiza continua compilando e so o pesado de USE padrao baixa.
+: "${DESKTOP_BINHOST:=yes}"
+: "${DESKTOP_BINHOST_URI:=https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64-v3/}"
+
+# Jobs. O i5-12600K tem 16 threads. MAKEOPTS vem do base (vars.sh); aqui so
+# se confere e se avisa. EMERGE_JOBS limita emerges paralelos (RAM: 32 GiB).
+: "${DESKTOP_EMERGE_JOBS:=2}"
+: "${DESKTOP_THREADS:=16}"
+
+# Overlay hyproverlay (hyprland e cia; NAO existem no ::gentoo) e overlay ii-dots
+# do upstream end-4/dots-hyprland (quickshell fixado no mesmo commit do Fedora,
+# darkly, breeze-plus, microtex, fontes). O ii-dots e copiado do upstream em um
+# commit fixo, nao embutido aqui, para a licenca e a manutencao ficarem la.
+: "${DESKTOP_HYPROVERLAY_NAME:=hyproverlay}"
+: "${DESKTOP_II_REPO:=https://github.com/end-4/dots-hyprland.git}"
+: "${DESKTOP_II_REF:=2f0c8bf4}"
+: "${DESKTOP_II_CACHE:=/var/cache/gentoo-install/dots-hyprland}"
+
+# Lista unica de pacotes do Hyprland (fonte da verdade, consumida tambem pelo
+# ./setup do end4-daeese). Formato no proprio arquivo.
+: "${DESKTOP_HYPR_DIR:=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hyprland}"
+
+# Flatpaks (Brave, Steam...) e o remote.
+: "${DESKTOP_FLATPAKS:=yes}"
+
+# tty do autologin da etapa 20.
+: "${DESKTOP_AUTOLOGIN_TTY:=tty1}"

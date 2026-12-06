@@ -1,0 +1,8 @@
+# package.mask — mascaras do stack Hyprland (formato do /etc/portage/package.mask).
+#
+# O shell (end4-pC) foi ajustado pro matugen 3.1: a flag --source-color-index
+# saiu e o JSON mudou. O GURU so tem 4.x e, como a versao maior ganha, mascarar
+# so o repo GURU deixa o ebuild local 3.1.0 como unico candidato.
+x11-misc/matugen::guru
+# mpvpaper do GURU (1.8) vaza ~1 GB/h de heap e nao tem -a; o local e 1.9+.
+gui-apps/mpvpaper::guru

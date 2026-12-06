@@ -166,6 +166,15 @@ done
 # inserida logo depois da 10 somente quando --with-profile-world e passado.
 ORDEM_ETAPAS=(10 11 12 13 15 14 16)
 
+# DESKTOP_COMPOSITOR=hyprland troca a sequencia inteira: as etapas 10, 12, 14,
+# 15 e 16 sao do niri/Clavis e nao se aplicam. A 11 (nvidia) e a 13 (seat,
+# dbus, audio) valem para qualquer compositor e sao reaproveitadas. A 17 vem
+# antes da 11 porque escreve o make.conf, as keywords e o USE do driver nao
+# dependem dela, mas o emerge do driver ja deve usar o binhost e o MAKEOPTS.
+if [[ "${DESKTOP_COMPOSITOR:-niri}" == "hyprland" ]]; then
+    ORDEM_ETAPAS=(17 11 18 13 19 20)
+fi
+
 # step_script <etapa>: nome do arquivo da etapa. Estes nomes sao o contrato
 # entre este orquestrador e os scripts numerados.
 step_script() {
@@ -178,6 +187,10 @@ step_script() {
         14)  echo "14-dotfiles.sh" ;;
         15)  echo "15-validate.sh" ;;
         16)  echo "16-clavis.sh" ;;
+        17)  echo "17-hyprland-portage.sh" ;;
+        18)  echo "18-kernel-extra.sh" ;;
+        19)  echo "19-hyprland-stack.sh" ;;
+        20)  echo "20-hyprland-session.sh" ;;
         *)   die "etapa inexistente: '$1' — veja ./desktop/install-desktop.sh --list" ;;
     esac
 }
@@ -193,6 +206,10 @@ step_desc() {
         14)  echo "dotfiles e aparencia" ;;
         15)  echo "validacao pre-reboot" ;;
         16)  echo "(opt-in) Clavis Shell — quickshell + key-cli + keytop" ;;
+        17)  echo "(hyprland) repos, make.conf, keywords, USE e portao de atoms" ;;
+        18)  echo "(hyprland) kernel extra: uinput, i2c, tun, bridge, nftables, bt, fuse, zswap" ;;
+        19)  echo "(hyprland) pacotes, overlay local, flatpaks" ;;
+        20)  echo "(hyprland) autologin no tty1, modulos, udev, ydotool" ;;
         *)   echo "?" ;;
     esac
 }
@@ -202,7 +219,7 @@ step_desc() {
 # aqui e o erro tipico de quem vem do install.sh.
 _is_valid_step() {
     case "$1" in
-        10|10a|11|12|13|14|15|16) return 0 ;;
+        10|10a|11|12|13|14|15|16|17|18|19|20) return 0 ;;
         0|1|2|3|4|5|6|00|01|02|03|04|05|06)
             die "etapa '$1' pertence ao INSTALADOR BASE (00-06), nao ao modulo de desktop. As etapas deste modulo sao: ${ORDEM_ETAPAS[*]} (e 10a, opt-in)."
             ;;

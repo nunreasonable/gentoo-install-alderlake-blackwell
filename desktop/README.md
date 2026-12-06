@@ -667,3 +667,28 @@ que diz o que fazer**, em vez de uma tela preta sem console.
 
 Nao reinicie a maquina esperando que algo melhore sozinho. Rode a etapa 15
 primeiro.
+
+## Variante Hyprland (`DESKTOP_COMPOSITOR=hyprland`)
+
+Troca o niri por Hyprland + o shell Quickshell do end-4 (ii). Mesmo instalador,
+outra ordem de etapas: `17 11 18 13 19 20`.
+
+```
+DESKTOP_COMPOSITOR=hyprland sudo ./desktop/install-desktop.sh
+```
+
+| Etapa | O que faz |
+|---|---|
+| 17-hyprland-portage | overlays (guru, hyproverlay, ii-dots, local), make.conf, binhost, keywords, USE, portao de atoms |
+| 11-nvidia-wayland | igual ao niri |
+| 18-kernel-extra | soma `kernel-extra.config` ao `.config` do base e recompila (uinput, i2c, tun, bridge, nftables, bluetooth, fuse, zswap). Pede reboot |
+| 13-services | elogind, dbus, grupos, PipeWire (igual ao niri) |
+| 19-hyprland-stack | Manifests locais, emerge de `hyprland/atoms`, Flatpaks de `hyprland/flatpaks`, fc-cache |
+| 20-hyprland-session | modules-load, udev (uinput, i2c), grupos, autologin na tty1 |
+
+A lista de pacotes mora so em `desktop/hyprland/atoms`. Os dotfiles e o
+launcher da sessao vem do repositorio de dots (`./setup`), nao daqui.
+
+Pontos sem teste em maquina real: os tres ebuilds de `desktop/overlay`
+(matugen, mpvpaper, claude-desktop-bin) e as USE de `hyprland/package.use`
+(REQUIRED_USE nao e conferido). `DESKTOP_GLOBAL_USE` e um palpite.

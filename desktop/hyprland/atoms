@@ -1,0 +1,140 @@
+# atoms — LISTA UNICA de pacotes do desktop Hyprland (fonte da verdade).
+#
+# Lida pela etapa 17 (keywords e portao), pela 19 (emerge) e pelo ./setup do
+# end4-daeese (que so mostra e chama o instalador; nao tem lista propria).
+# Nao duplique esta lista em outro lugar.
+#
+# Formato: <repo> <kw> <papel> <atom>   (# comenta)
+#   repo   gentoo | guru | hyproverlay | ii-dots | local
+#   kw     stable | testing   (testing = ~amd64 escrito em accept_keywords;
+#                              live = ** para ebuild sem KEYWORDS)
+#   papel  i = instalar (vai no emerge)   k = so keyword (dependencia que o
+#          Portage puxa sozinho, mas que exige ~amd64)
+#
+# Os kw foram lidos dos ebuilds em 2026-12-06 e mudam com o tempo. Quem manda
+# no fim e o portao da etapa 17 (best_visible): atom que nao resolve = erro
+# acionavel, antes de qualquer compilacao.
+# Marca [?] no comentario = nao consegui confirmar o atom/categoria sem o Portage.
+
+# --- Hyprland (hyproverlay: o ::gentoo NAO tem gui-wm/hyprland) -------------
+# Todo o overlay e ~amd64. Versoes de 2026-12-06 = as mesmas do Fedora de origem.
+hyproverlay testing i gui-wm/hyprland
+hyproverlay testing i gui-apps/hypridle
+hyproverlay testing i gui-apps/hyprlock
+hyproverlay testing i gui-apps/hyprsunset
+hyproverlay testing i gui-apps/hyprpicker
+hyproverlay testing i gui-apps/hyprshot
+hyproverlay testing i gui-libs/xdg-desktop-portal-hyprland
+hyproverlay testing i gui-libs/hyprland-guiutils
+hyproverlay testing i gui-libs/hyprland-qt-support
+hyproverlay testing k gui-libs/aquamarine
+hyproverlay testing k gui-libs/hyprutils
+hyproverlay testing k dev-libs/hyprlang
+hyproverlay testing k gui-libs/hyprcursor
+hyproverlay testing k dev-libs/hyprland-protocols
+hyproverlay testing k dev-util/hyprwayland-scanner
+hyproverlay testing k gui-libs/hyprtoolkit
+hyproverlay testing k gui-libs/hyprwire
+hyproverlay testing k dev-libs/hyprgraphics   # [?] categoria vem do keywords do upstream
+gentoo      testing k dev-cpp/glaze
+gentoo      testing k dev-cpp/cpptrace
+gentoo      testing k dev-libs/libdwarf
+
+# --- Shell (ii-dots = overlay do upstream end-4, commit fixo) ---------------
+# quickshell no MESMO commit (7511545) que o Fedora de origem usava. O do GURU
+# e outra versao e o shell depende dela (crash do JsonAdapter no 0.2.x).
+ii-dots     testing i gui-apps/illogical-impulse-quickshell-git
+ii-dots     testing i kde-misc/darkly
+ii-dots     testing i kde-plasma/breeze-plus
+ii-dots     live    i app-text/illogical-impulse-microtex-git
+ii-dots     testing i media-fonts/space-grotesk
+ii-dots     testing i media-fonts/readex-pro
+ii-dots     testing i media-fonts/rubik-vf
+local       testing i media-fonts/material-symbols
+guru        testing i media-fonts/nerdfonts
+guru        testing i media-fonts/twemoji
+gentoo      stable  i media-fonts/noto
+gentoo      stable  i media-fonts/noto-emoji
+gentoo      stable  i media-fonts/jetbrains-mono
+
+# --- Ferramentas chamadas pelo shell e pelos atalhos ------------------------
+local       testing i x11-misc/matugen   # 3.1.0 fixo (o shell foi ajustado pro 3.1); o do GURU e 4.x e fica mascarado
+guru        testing i app-misc/cliphist
+gentoo      stable  i gui-apps/wl-clipboard
+gentoo      stable  i gui-apps/grim
+gentoo      stable  i gui-apps/slurp
+gentoo      stable  i gui-apps/swappy
+gentoo      testing i gui-apps/wf-recorder
+guru        testing i gui-apps/wtype
+gentoo      stable  i x11-misc/ydotool
+guru        testing i gui-apps/wlogout
+guru        testing i gui-apps/fuzzel
+guru        testing i gui-apps/wlsunset
+guru        testing i app-misc/brightnessctl
+gentoo      stable  i app-misc/ddcutil
+gentoo      stable  i app-misc/geoclue
+guru        testing i media-sound/songrec
+gentoo      testing i app-text/tesseract
+gentoo      stable  i app-i18n/translate-shell
+gentoo      testing i sci-libs/libqalculate
+gentoo      stable  i app-misc/jq
+gentoo      testing i app-misc/yq-go
+gentoo      stable  i media-gfx/imagemagick
+gentoo      stable  i media-gfx/qrencode
+gentoo      stable  i gnome-extra/zenity
+gentoo      stable  i sys-apps/lm-sensors
+gentoo      stable  i sys-power/upower
+gentoo      testing i dev-python/uv
+gentoo      stable  i dev-lang/python:3.12
+gentoo      stable  i media-video/ffmpeg
+gentoo      stable  i media-video/mpv
+local       testing i gui-apps/mpvpaper   # 1.9+ (sem o vazamento de heap, com -a); o do GURU e 1.8
+gentoo      stable  i media-sound/cava
+gentoo      stable  i media-sound/playerctl
+gentoo      testing i media-sound/pavucontrol-qt
+gentoo      stable  i media-sound/easyeffects
+gentoo      stable  i media-libs/rnnoise
+gentoo      testing i media-libs/lsp-plugins
+gentoo      stable  i media-plugins/calf
+gentoo      testing i media-libs/nvidia-vaapi-driver
+gentoo      testing i media-libs/libva-intel-media-driver
+gentoo      testing i sys-apps/flatpak
+gentoo      testing i dev-vcs/github-cli   # [?] atom nao conferido
+
+# --- Terminal, shell, aparencia --------------------------------------------
+gentoo      testing i x11-terms/kitty
+gentoo      testing i app-shells/fish
+gentoo      stable  i app-shells/starship
+gentoo      testing i sys-apps/eza
+gentoo      testing i app-misc/fastfetch
+gentoo      stable  i sys-process/btop
+gentoo      stable  i sys-process/nvtop
+gentoo      testing i x11-themes/kvantum
+guru        testing i x11-themes/adw-gtk3
+gentoo      stable  i x11-themes/papirus-icon-theme
+gentoo      stable  i x11-themes/adwaita-icon-theme
+
+# --- Qt/KDE que o shell e o Dolphin usam (QT_QPA_PLATFORMTHEME=kde) ---------
+gentoo      testing i kde-plasma/plasma-integration
+gentoo      testing i kde-plasma/kde-cli-tools
+gentoo      testing i kde-plasma/plasma-workspace
+gentoo      testing i kde-plasma/breeze
+gentoo      stable  i kde-apps/kdialog
+gentoo      stable  i kde-apps/dolphin
+gentoo      testing i kde-frameworks/kirigami
+
+# --- Sessao, portais, segredos, rede que o shell consulta -------------------
+gentoo      testing i sys-apps/xdg-desktop-portal
+gentoo      stable  i sys-apps/xdg-desktop-portal-gtk
+gentoo      stable  i sys-apps/xdg-desktop-portal-gnome
+gentoo      stable  i gnome-base/gnome-keyring
+gentoo      testing i sys-auth/polkit
+gentoo      stable  i net-misc/networkmanager   # o shell usa nmcli (widget de rede); USE iwd em package.use
+gentoo      testing i net-wireless/bluez
+gentoo      stable  i x11-base/xwayland
+
+# --- Apps ------------------------------------------------------------------
+guru        testing i media-video/gpu-screen-recorder
+gentoo      stable  i net-im/discord
+gentoo      stable  i app-editors/vscodium
+local       testing i app-misc/claude-desktop-bin   # sem flatpak: ebuild local

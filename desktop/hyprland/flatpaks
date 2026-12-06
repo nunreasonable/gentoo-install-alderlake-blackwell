@@ -1,0 +1,7 @@
+# flatpaks — apps que vem do Flathub (um ID por linha). Lidos pela etapa 19.
+# Regra: Flatpak onde existe; ebuild local so onde nao existe (claude-desktop-bin).
+# IDs de Flathub que eu nao pude conferir de dentro desta maquina vem com [?].
+com.brave.Browser
+com.valvesoftware.Steam
+com.teamspeak.TeamSpeak
+com.dec05eba.gpu_screen_recorder   # [?] UI do gpu-screen-recorder; confira no Flathub
